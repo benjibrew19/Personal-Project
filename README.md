@@ -1,0 +1,3 @@
+This project explores markerless, multi-view computer vision for golf swing analysis using only consumer video. Front-on and down-the-line footage are processed into a continuous, phase-aware motion representation that treats a swing as geometry rather than frames, enabling expressive visualisation and comparison.
+
+The goal is not traditional coaching metrics, but a scalable visual language for human movement that preserves uncertainty, timing, and structure.
