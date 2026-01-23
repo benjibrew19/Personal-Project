@@ -33,16 +33,20 @@ def canonicalise(npz_in: Path, npz_out: Path, use_world: bool = True):
     # Pelvis centre
     pelvis = 0.5 * (P[:, i_hl, :dim] + P[:, i_hr, :dim])  # (T,dim)
 
-    # Shoulder width for scale normalisation
-    shoulder_vec = (P[:, i_sr, :dim] - P[:, i_sl, :dim])  # (T,dim)
-    shoulder_w = np.linalg.norm(shoulder_vec, axis=1)     # (T,)
+    # Shoulder width (per frame)
+    shoulder_vec = (P[:, i_sr, :dim] - P[:, i_sl, :dim])
+    shoulder_w = np.linalg.norm(shoulder_vec, axis=1)
 
-    # Avoid divide-by-zero
-    shoulder_w = np.where(np.isfinite(shoulder_w) & (shoulder_w > 1e-6), shoulder_w, np.nan)
+    # Use a robust constant scale (median over valid frames)
+    valid = np.isfinite(shoulder_w) & (shoulder_w > 1e-6)
+    if valid.any():
+        scale = float(np.nanmedian(shoulder_w[valid]))
+    else:
+        scale = 1.0
 
-    # Canonicalised points
     Pc = P[:, :, :dim] - pelvis[:, None, :]
-    Pc = Pc / shoulder_w[:, None, None]
+    Pc = Pc / scale
+
 
     out = {k: d[k] for k in d.files}
     out["canon"] = Pc.astype(np.float32)   # (T,33,dim)
